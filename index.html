@@ -240,7 +240,6 @@ document.getElementById('burger').onclick=function(){l.classList.toggle('open')}
 l.addEventListener('click',function(){l.classList.remove('open')});
 var TO='karmaniamira60@gmail.com',f=document.getElementById('f'),st=document.getElementById('st'),sb=document.getElementById('send');
 function msg(t,c){st.textContent=t;st.className=c||''}
-function mailto(n,em,m){var a=document.createElement('a');a.href='mailto:'+TO+'?subject='+encodeURIComponent('Portfolio contact from '+n)+'&body='+encodeURIComponent(m+'\n\n'+n+' ('+em+')');a.target='_top';document.body.appendChild(a);a.click();a.remove()}
 f.onsubmit=function(ev){ev.preventDefault();
 var n=f.n.value.trim(),em=f.e.value.trim(),m=f.m.value.trim();
 if(f.hp.value)return;
@@ -249,8 +248,11 @@ if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){msg('Please enter a valid email addre
 sb.disabled=true;msg('Sending…');
 fetch('https://formsubmit.co/ajax/'+TO,{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({name:n,email:em,message:m,_subject:'New portfolio message from '+n,_replyto:em,_template:'table',_captcha:'false'})})
 .then(function(r){return r.json()}).then(function(d){
-if(d&&(d.success===true||d.success==='true')){msg('Thank you, '+n+'! Your message was sent. I will reply soon.','ok');f.reset()}else{throw 0}})
-.catch(function(){msg('Opening your email app instead…');mailto(n,em,m)})
+if(d&&(d.success===true||d.success==='true')){msg('Thank you, '+n+'! Your message was sent. I will reply soon.','ok');f.reset()}else{throw new Error((d&&d.message)||'')}})
+.catch(function(x){var t=(x&&x.message)||'';
+if(/activat/i.test(t)){msg('Almost there: the form needs a one-time activation. Please try again in a few minutes.','err')}
+else if(t){msg('Could not send: '+t,'err')}
+else{msg('Sorry, your message could not be sent. Please check your connection and try again.','err')}})
 .finally(function(){sb.disabled=false})};
 })();
 </script>
